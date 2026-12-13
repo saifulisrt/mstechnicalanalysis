@@ -13,7 +13,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Chart.js for dashboard analytics -->
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Figures beside every bar. Must run before any chart is drawn.
+(()=>{
+  if(!window.Chart)return;
+  Chart.defaults.scales.linear.grace='15%';
+  const fmt=v=>Math.abs(v)>=100000?new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(v):String(Math.round(v*100)/100);
+  Chart.register({id:'valueLabels',afterDatasetsDraw(ch){
+    if(ch.config.type==='doughnut'||ch.config.type==='pie')return;
+    const g=ch.ctx,flat=ch.options.indexAxis==='y',dark=document.documentElement.classList.contains('dark');
+    g.save();g.font='bold 10px sans-serif';
+    ch.data.datasets.forEach((ds,i)=>{if(!ch.isDatasetVisible(i))return;const meta=ch.getDatasetMeta(i);
+      meta.data.forEach((el,k)=>{const v=ds.data[k];if(typeof v!=='number'||!Number.isFinite(v))return;const t=fmt(v);
+        g.fillStyle=dark?'#e2e8f0':'#1e293b';g.textAlign='center';g.textBaseline='middle';
+        if(ds.stack){if(!v||el.height<11)return;g.fillStyle='#fff';g.fillText(t,el.x,(el.y+el.base)/2);}
+        else if(flat){g.textAlign=v<0?'right':'left';g.fillText(t,el.x+(v<0?-4:4),el.y);}
+        else if(meta.type==='line'){if(ch.data.datasets.length>1)g.fillText(t,el.x,el.y-10);}
+        else g.fillText(t,el.x,el.y+(v<0?8:-7));});});
+    g.restore();}});
+})();
+</script>
   <!-- Lightweight Charts for OHLC candlestick stock charts -->
   <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
   <!-- SheetJS (xlsx) -->
@@ -4843,23 +4863,8 @@ window.addEventListener('load',()=>{
 });
 </script>
 <script>
-// Figures beside every bar.
+// DSEX Candle / Line buttons.
 document.addEventListener('DOMContentLoaded',()=>{
-  if(!window.Chart)return;
-  Chart.defaults.scales.linear.grace='15%';
-  const fmt=v=>Math.abs(v)>=100000?new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(v):String(Math.round(v*100)/100);
-  Chart.register({id:'valueLabels',afterDatasetsDraw(ch){
-    if(ch.config.type==='doughnut'||ch.config.type==='pie')return;
-    const g=ch.ctx,flat=ch.options.indexAxis==='y',dark=document.documentElement.classList.contains('dark');
-    g.save();g.font='bold 10px sans-serif';
-    ch.data.datasets.forEach((ds,i)=>{if(!ch.isDatasetVisible(i))return;const meta=ch.getDatasetMeta(i);
-      meta.data.forEach((el,k)=>{const v=ds.data[k];if(typeof v!=='number'||!Number.isFinite(v))return;const t=fmt(v);
-        g.fillStyle=dark?'#e2e8f0':'#1e293b';g.textAlign='center';g.textBaseline='middle';
-        if(ds.stack){if(!v||el.height<11)return;g.fillStyle='#fff';g.fillText(t,el.x,(el.y+el.base)/2);}
-        else if(flat){g.textAlign=v<0?'right':'left';g.fillText(t,el.x+(v<0?-4:4),el.y);}
-        else if(meta.type==='line'){if(ch.data.datasets.length>1)g.fillText(t,el.x,el.y-10);}
-        else g.fillText(t,el.x,el.y+(v<0?8:-7));});});
-    g.restore();}});
   const paint=()=>document.querySelectorAll('[data-dsex-type]').forEach(b=>{const on=b.dataset.dsexType===(window.dsexType||'candle');b.style.background=on?'#059669':'';b.style.color=on?'#fff':'';});
   document.querySelectorAll('[data-dsex-type]').forEach(b=>b.addEventListener('click',()=>{window.dsexType=b.dataset.dsexType;paint();renderMarketSummary();}));
   paint();
