@@ -6,7 +6,7 @@ async function page(path) {
   for (const host of HOSTS) {
     try {
       const r = await fetch(host + path, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
-      if (r.ok) return r.text();
+      if (r.ok) return await r.text();
       reason = `HTTP ${r.status}`;
     } catch (e) { reason = e.cause?.code || e.message; }
   }
@@ -39,8 +39,22 @@ async function archive(start, end, symbol) {
   }).filter(r => r.ticker && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.close > 0 && r.low > 0 && r.volume > 0);
 }
 
+// DSEX value, point change and % change from the DSE homepage.
+function parseIndex(html) {
+  // The page may split the word "DSEX" with tags, so allow spaces between letters.
+  const text = clean(html.replace(/<!--[\s\S]*?-->|<(script|style)[\s\S]*?<\/\1>/gi, ' '));
+  const n = '([+-]?[\\d,]+(?:\\.\\d+)?)';
+  const m = text.match(new RegExp(`D\\s*S\\s*E\\s*X\\s+Index\\s+${n}\\s+${n}\\s+${n}\\s*%`, 'i'));
+  if (!m) return { dsex: null, dsexChange: null, dsexPct: null };
+  const [dsex, dsexChange, dsexPct] = m.slice(1).map(v => Number(v.replace(/,/g, '')));
+  return { dsex, dsexChange, dsexPct };
+}
+
 async function latest() {
-  const html = await page('/latest_share_price_scroll_l.php');
+  const [html, home] = await Promise.all([
+    page('/latest_share_price_scroll_l.php'),
+    page('/').catch(() => '') // prices must still load if the homepage fails
+  ]);
   const rows = tableRows(html).map(r => ({
     symbol: r.TRADINGCODE, ltp: num(r.LTP) || num(r.CLOSEP), ycp: num(r.YCP), close: num(r.CLOSEP),
     high: num(r.HIGH), low: num(r.LOW), trades: num(r.TRADE), valueMn: num(r.VALUE), volume: num(r.VOLUME)
@@ -48,7 +62,7 @@ async function latest() {
   const d = clean(html).match(/On ([A-Z][a-z]{2}) (\d{1,2}), (\d{4})/);
   const month = d && 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(d[1]) / 3 + 1;
   const marketDate = d ? `${d[3]}-${String(month).padStart(2, '0')}-${d[2].padStart(2, '0')}` : null;
-  return { rows, marketDate };
+  return { rows, marketDate, ...parseIndex(home) };
 }
 
 async function categories() {
@@ -69,4 +83,4 @@ function send(res, body, status = 200) {
   res.status(status).json(body);
 }
 
-module.exports = { categories, archive, latest, send, tableRows };
+module.exports = { categories, archive, latest, send, tableRows, parseIndex };
