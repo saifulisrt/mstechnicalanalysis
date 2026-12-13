@@ -4829,15 +4829,22 @@ new ResizeObserver(() => { if (onCharts()) fit(); }).observe($('sample-data-warn
 
 // Alerts
 const alertBtn = addTab('alerts', 'Alerts', `<div class="${card} p-4 space-y-3 text-xs">
-  <h2 class="font-bold text-base">Price alerts</h2>
+  <h2 class="font-bold text-base">Telegram price alerts</h2>
+  <p class="text-slate-500">Checked every minute during market hours, even when this page is closed.</p>
+  <input id="al-url" type="url" placeholder="Web app URL from Google Apps Script (ends in /exec)" class="${field} w-full">
   <div class="flex flex-wrap gap-2"><input id="al-key" type="password" placeholder="Alert key" class="${field}"><input id="al-symbol" list="stock-chart-symbol-list" placeholder="Symbol" class="${field}"><select id="al-dir" class="${field}"><option value="above">Rises to</option><option value="below">Falls to</option></select><input id="al-price" type="number" step="0.1" placeholder="Target price" class="${field}"><input id="al-note" placeholder="Note (optional)" class="${field}"><button id="al-add" class="${field} font-bold">Add alert</button><button id="al-test" class="${field}">Send test message</button></div>
   <p id="al-status" class="text-slate-500">Enter your alert key to see your alerts.</p><div id="al-list"></div></div>`);
-try { $('al-key').value = localStorage.getItem('dse_alert_key') || ''; } catch {}
+try { $('al-key').value = localStorage.getItem('dse_alert_key') || ''; $('al-url').value = localStorage.getItem('dse_alert_url') || ''; } catch {}
 async function api(body) {
-  const key = $('al-key').value; if (!key) return;
-  localStorage.setItem('dse_alert_key', key);
+  const key = $('al-key').value, url = $('al-url').value.trim();
+  if (!key || !url) { if (body) $('al-status').textContent = 'Enter the web app URL and your alert key first.'; return; }
+  if (!url.startsWith('https://script.google.com/')) { $('al-status').textContent = 'The URL must start with https://script.google.com/'; return; }
   try {
-    const r = await fetch('/api/alerts', { method: body ? 'POST' : 'GET', headers: { 'x-alert-key': key, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+    localStorage.setItem('dse_alert_key', key); localStorage.setItem('dse_alert_url', url);
+  } catch {}
+  try {
+    // A plain-text body keeps this a simple request, which Apps Script accepts from any site.
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify({ ...body, key }) });
     const j = await r.json(); if (!j.ok) throw new Error(j.error);
     $('al-status').textContent = `${j.alerts.length} waiting, ${j.fired.length} triggered`;
     $('al-list').innerHTML = [...j.alerts, ...j.fired].map(a => `<div class="flex justify-between py-1.5"><span><b>${esc(a.symbol)}</b> ${a.dir === 'above' ? 'rises to' : 'falls to'} ${esc(a.price)} ${esc(a.note)} ${a.hit ? `✅ hit ${esc(a.hit)} on ${esc(a.date)}` : ''}</span><button data-del="${esc(a.id)}" class="text-rose-600">Delete</button></div>`).join('');
@@ -4858,6 +4865,8 @@ document.addEventListener('click', e => {
 $('top-sector').onchange = renderTop;
 topBtn.addEventListener('click', () => { tried.clear(); renderTop(); loadTrades(); });
 alertBtn.addEventListener('click', () => api());
+$('al-url').onchange = $('al-key').onchange = () => api();
+setInterval(() => { if ($('al-list').offsetParent) api(); }, 60000);
 $('al-add').onclick = () => api({ action: 'add', symbol: $('al-symbol').value, dir: $('al-dir').value, price: $('al-price').value, note: $('al-note').value });
 $('al-test').onclick = () => api({ action: 'test' });
 nav.querySelector('[data-tab="stock-charts"]').addEventListener('click', () => { renderSide(); setTimeout(loadStockChart); });
