@@ -177,7 +177,7 @@ const db = $('stock-eod-upload-btn').closest('.border-dashed'), fold = document.
 fold.innerHTML = '<summary class="text-xs cursor-pointer mb-2">Upload or export EOD data</summary>'; db.before(fold); fold.append(db);
 let side = 'Gainers';
 function renderSide() {
-  $('side-rows').innerHTML = stats(1).out.sort(order[side]).slice(0, 14).map(r => `<div data-pick="${esc(r.symbol)}" data-stock-hover-symbol="${esc(r.symbol)}" class="grid grid-cols-4 gap-1 py-1.5 cursor-pointer tabular-nums"><b class="truncate">${esc(r.symbol)}</b><span class="text-right">${f2(r.close)}</span><span class="text-right" style="color:${r.pct < 0 ? '#e11d24' : '#0a9d55'}">${f2(r.pct)}%</span><span class="text-right">${f2(r.volume / 1e5)}L</span></div>`).join('');
+  $('side-rows').innerHTML = stats(1).out.sort(order[side]).slice(0, 14).map(r => `<div data-pick="${esc(r.symbol)}" data-stock-hover-symbol="${esc(r.symbol)}" class="grid grid-cols-4 gap-1 py-1.5 cursor-pointer tabular-nums"><b class="truncate">${esc(r.symbol)}</b><span class="text-right">${f2(r.close)}</span><span class="text-right" style="color:${r.pct < 0 ? '#e11d24' : '#0a9d55'}">${f2(r.pct)}%</span><span class="text-right">${side === 'Value' ? r.value.toFixed(1) + ' mn' : f2(r.volume / 1e5) + 'L'}</span></div>`).join('');
 }
 function openChart(s) {
   $('stock-chart-symbol').value = s;
