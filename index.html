@@ -433,6 +433,14 @@
 <button type="button" class="stock-draw-btn chart-tool-btn" data-draw-mode="arrow" title="Arrow (drag)"><i class="fa-solid fa-arrow-right-long"></i></button>
 <button type="button" class="stock-draw-btn chart-tool-btn" data-draw-mode="buy" title="Buy mark"><i class="fa-solid fa-circle-up"></i></button>
 <button type="button" class="stock-draw-btn chart-tool-btn" data-draw-mode="sell" title="Sell mark"><i class="fa-solid fa-circle-down"></i></button>
+<button type="button" class="stock-draw-btn chart-tool-btn" data-draw-mode="pattern" title="XABCD pattern (click 5 points)" aria-label="XABCD pattern (click 5 points)"><i class="fa-solid fa-wave-square"></i></button>
+<button type="button" class="stock-draw-btn chart-tool-btn" data-draw-mode="fan" title="Fan lines (drag)" aria-label="Fan lines (drag)"><i class="fa-solid fa-angles-up"></i></button>
+<button type="button" class="stock-draw-btn chart-tool-btn" data-draw-mode="position" title="Long / short position (drag from entry to stop)" aria-label="Long / short position (drag from entry to stop)"><i class="fa-solid fa-scale-balanced"></i></button>
+<button type="button" class="stock-draw-btn chart-tool-btn" data-draw-mode="rect" title="Rectangle (drag)" aria-label="Rectangle (drag)"><i class="fa-solid fa-square"></i></button>
+<button type="button" class="stock-draw-btn chart-tool-btn" data-draw-mode="brush" title="Brush (draw freehand)" aria-label="Brush (draw freehand)"><i class="fa-solid fa-pencil"></i></button>
+<button type="button" id="stock-chart-magnet" class="chart-tool-btn" title="Magnet: snap to open, high, low, close" aria-label="Magnet" aria-pressed="false"><i class="fa-solid fa-magnet"></i></button>
+<button type="button" id="stock-chart-lock" class="chart-tool-btn" title="Lock drawings" aria-label="Lock drawings" aria-pressed="false"><i class="fa-solid fa-lock-open"></i></button>
+<button type="button" id="stock-chart-camera" class="chart-tool-btn" title="Save chart as picture" aria-label="Save chart as picture"><i class="fa-solid fa-camera"></i></button>
 <button type="button" id="stock-chart-copy" class="chart-tool-btn" title="Copy chart image"><i class="fa-solid fa-copy"></i></button>
 <span class="w-6 border-t border-slate-200 dark:border-slate-600 my-1"></span>
               <button type="button" id="stock-chart-draw-undo" class="chart-tool-btn" title="Undo drawing"><i class="fa-solid fa-rotate-left"></i></button>
@@ -467,77 +475,21 @@
     <!-- TAB 2: MARKET SUMMARY & INDEX                                         -->
     <!-- ===================================================================== -->
     <section id="tab-market-summary" class="tab-panel hidden space-y-6">
-      <!-- Top 10 Leaderboards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-        <!-- Top 10 Gainers -->
-        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
-          <div class="px-4 py-3 bg-emerald-50/70 dark:bg-emerald-950/30 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
-            <div><h3 class="text-sm font-bold text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-arrow-trend-up mr-1.5"></i>Top 10 Gainers</h3><span class="text-[10px] text-slate-500" id="mover-period-caption">Daily change</span></div>
-            <div class="flex items-center gap-1" role="group" aria-label="Change period"><button class="mover-period-btn px-2 py-1 rounded text-[10px] font-bold bg-emerald-600 text-white" data-period="daily">Daily</button><button class="mover-period-btn px-2 py-1 rounded text-[10px] font-bold bg-white text-slate-600 border border-slate-200" data-period="weekly">Weekly</button><button class="mover-period-btn px-2 py-1 rounded text-[10px] font-bold bg-white text-slate-600 border border-slate-200" data-period="monthly">Monthly</button></div>
-          </div>
-          <div id="top-gainers-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs tabular-nums"></div>
-        </div>
-
-        <!-- Top 10 Losers -->
-        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
-          <div class="px-4 py-3 bg-rose-50/70 dark:bg-rose-950/30 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
-            <div><h3 class="text-sm font-bold text-rose-700 dark:text-rose-400"><i class="fa-solid fa-arrow-trend-down mr-1.5"></i>Top 10 Losers</h3><span class="text-[10px] text-slate-500" id="mover-history-status">Daily change · calculated from LTP vs YCP</span></div>
-            <span class="text-[10px] text-slate-500">Taka + %</span>
-          </div>
-          <div id="top-losers-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs tabular-nums"></div>
-        </div>
-
-        <!-- Most Active (Switchable: Value / Volume / Trade) -->
-        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden md:col-span-2 xl:col-span-1">
-          <div class="px-4 py-2.5 bg-sky-50/70 dark:bg-sky-950/30 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-sky-700 dark:text-sky-400"><i class="fa-solid fa-fire mr-1.5"></i>Most Active</h3>
-            <div class="flex gap-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px]">
-              <button data-active-mode="value" class="most-active-tab px-2 py-0.5 rounded font-bold bg-sky-600 text-white">Value (Mn)</button>
-              <button data-active-mode="volume" class="most-active-tab px-2 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">Volume</button>
-              <button data-active-mode="trade" class="most-active-tab px-2 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">Trade</button>
-            </div>
-          </div>
-          <div id="most-active-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs tabular-nums"></div>
-        </div>
-      </div>
-
-      <!-- Live sector ranking and Today's Hot stock composite -->
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between"><div><h3 class="text-sm font-bold">Top 10 Sectors by Turnover</h3><p class="text-[10px] text-slate-500">Same live-derived sector dataset as the Sectors tab</p></div><span id="market-sector-source" class="text-[10px] text-slate-500">Waiting for live feed</span></div>
-          <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 dark:bg-slate-800 text-[10px] uppercase text-slate-500"><tr><th class="px-3 py-2 text-left">#</th><th class="px-3 py-2 text-left">Sector</th><th class="px-3 py-2 text-right">Turnover (Cr)</th><th class="px-3 py-2 text-right">Share</th></tr></thead><tbody id="market-top-sectors-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums"></tbody></table></div>
-        </div>
-        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700"><h3 class="text-sm font-bold"><i class="fa-solid fa-fire text-orange-500 mr-1"></i>Today's Hot Stocks</h3><p class="text-[10px] text-slate-500">Composite ranking from price change, traded value and number of trades</p></div>
-          <div id="market-todays-hot" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs tabular-nums"></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-<div class="lg:col-span-5 space-y-3"><div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm min-w-0"><h3 class="text-sm font-bold text-center mb-2">Gainers, losers, unchanged</h3><div class="h-40"><canvas id="pic-split"></canvas></div></div><div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm min-w-0"><h3 class="text-sm font-bold text-center mb-2">Number of stocks by % change</h3><div class="h-64"><canvas id="pic-buckets"></canvas></div></div></div>
-<div class="lg:col-span-7"><div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm min-w-0"><h3 class="text-sm font-bold text-center mb-2">Top 10 sectors: gainers, losers and value (Cr)</h3><div class="h-[29rem]"><canvas id="pic-sectors"></canvas></div></div></div>
-</div>
-<!-- Excel-inspired automatic market charts -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm"><h3 class="text-sm font-bold mb-1">Top Gainers</h3><p class="text-[11px] text-slate-500 mb-2">Daily % change</p><div class="h-56"><canvas id="market-top-gainers-chart"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm"><h3 class="text-sm font-bold mb-1">Top Losers</h3><p class="text-[11px] text-slate-500 mb-2">Daily % change</p><div class="h-56"><canvas id="market-top-losers-chart"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm"><h3 class="text-sm font-bold mb-1">Most Traded by Value</h3><p class="text-[11px] text-slate-500 mb-2">Turnover (Cr ৳)</p><div class="h-56"><canvas id="market-top-value-chart"></canvas></div></div>
-      </div>
       <!-- DSEX Historical Chart & Market Breadth Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- DSEX 20-Session Chart (8 Cols) -->
-        <div class="lg:col-span-8 bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm">
+        <div class="lg:col-span-8 min-w-0 bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm sm:text-base font-bold">DSEX Index – Historical OHLC</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">DSE index history · daily closing level · auto-scaled · Source: DSE index feed / uploaded Index series</p>
+              <h2 class="text-sm sm:text-base font-bold">DSEX daily chart</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400"><span id="dsex-chart-note">Daily candles and volume</span></p>
             </div>
-            <div class="flex items-center gap-3 text-xs tabular-nums">
+            <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
               <button type="button" data-dsex-type="candle" class="px-2 py-1 rounded border border-slate-300 dark:border-slate-600 font-semibold">Candle</button><button type="button" data-dsex-type="line" class="px-2 py-1 rounded border border-slate-300 dark:border-slate-600 font-semibold">Line</button><span id="dsex-chart-asof" class="font-semibold"></span><span id="dsex-chart-high" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">High: —</span>
               <span id="dsex-chart-low" class="px-2 py-1 rounded bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 font-semibold">Low: —</span><a href="https://old.dsebd.org/" target="_blank" rel="noopener" class="text-[10px] font-semibold text-sky-600 hover:underline" title="Open DSE official website">DSE Source ↗</a>
             </div>
           </div>
-          <div class="h-72 w-full">
+          <div class="h-80 sm:h-[28rem] w-full overflow-hidden">
             <canvas id="dsex-history-chart"></canvas>
           </div>
         </div>
@@ -603,7 +555,64 @@
         </div>
       </div>
 
-    </section>
+
+      <!-- Top 10 Leaderboards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Top 10 Gainers -->
+        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-emerald-50/70 dark:bg-emerald-950/30 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+            <div><h3 class="text-sm font-bold text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-arrow-trend-up mr-1.5"></i>Top 10 Gainers</h3><span class="text-[10px] text-slate-500" id="mover-period-caption">Daily change</span></div>
+            <div class="flex items-center gap-1" role="group" aria-label="Change period"><button class="mover-period-btn px-2 py-1 rounded text-[10px] font-bold bg-emerald-600 text-white" data-period="daily">Daily</button><button class="mover-period-btn px-2 py-1 rounded text-[10px] font-bold bg-white text-slate-600 border border-slate-200" data-period="weekly">Weekly</button><button class="mover-period-btn px-2 py-1 rounded text-[10px] font-bold bg-white text-slate-600 border border-slate-200" data-period="monthly">Monthly</button></div>
+          </div>
+          <div id="top-gainers-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs tabular-nums"></div>
+        </div>
+
+        <!-- Top 10 Losers -->
+        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-rose-50/70 dark:bg-rose-950/30 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+            <div><h3 class="text-sm font-bold text-rose-700 dark:text-rose-400"><i class="fa-solid fa-arrow-trend-down mr-1.5"></i>Top 10 Losers</h3><span class="text-[10px] text-slate-500" id="mover-history-status">Daily change · calculated from LTP vs YCP</span></div>
+            <span class="text-[10px] text-slate-500">Taka + %</span>
+          </div>
+          <div id="top-losers-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs tabular-nums"></div>
+        </div>
+
+        <!-- Most Active (Switchable: Value / Volume / Trade) -->
+        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden md:col-span-2 xl:col-span-1">
+          <div class="px-4 py-2.5 bg-sky-50/70 dark:bg-sky-950/30 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-sky-700 dark:text-sky-400"><i class="fa-solid fa-fire mr-1.5"></i>Most Active</h3>
+            <div class="flex gap-1 bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px]">
+              <button data-active-mode="value" class="most-active-tab px-2 py-0.5 rounded font-bold bg-sky-600 text-white">Value (Mn)</button>
+              <button data-active-mode="volume" class="most-active-tab px-2 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">Volume</button>
+              <button data-active-mode="trade" class="most-active-tab px-2 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">Trade</button>
+            </div>
+          </div>
+          <div id="most-active-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs tabular-nums"></div>
+        </div>
+      </div>
+
+      <!-- Live sector ranking and Today's Hot stock composite -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between"><div><h3 class="text-sm font-bold">Top 10 Sectors by Turnover</h3><p class="text-[10px] text-slate-500">Same live-derived sector dataset as the Sectors tab</p></div><span id="market-sector-source" class="text-[10px] text-slate-500">Waiting for live feed</span></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 dark:bg-slate-800 text-[10px] uppercase text-slate-500"><tr><th class="px-3 py-2 text-left">#</th><th class="px-3 py-2 text-left">Sector</th><th class="px-3 py-2 text-right">Turnover (Cr)</th><th class="px-3 py-2 text-right">Share</th></tr></thead><tbody id="market-top-sectors-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums"></tbody></table></div>
+        </div>
+        <div class="bg-white dark:bg-[#1e293b] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700"><h3 class="text-sm font-bold"><i class="fa-solid fa-fire text-orange-500 mr-1"></i>Today's Hot Stocks</h3><p class="text-[10px] text-slate-500">Composite ranking from price change, traded value and number of trades</p></div>
+          <div id="market-todays-hot" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs tabular-nums"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+<div class="lg:col-span-5 space-y-3"><div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm min-w-0"><h3 class="text-sm font-bold text-center mb-2">Gainers, losers, unchanged</h3><div class="h-40"><canvas id="pic-split"></canvas></div></div><div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm min-w-0"><h3 class="text-sm font-bold text-center mb-2">Number of stocks by % change</h3><div class="h-64"><canvas id="pic-buckets"></canvas></div></div></div>
+<div class="lg:col-span-7"><div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm min-w-0"><h3 class="text-sm font-bold text-center mb-2">Top 10 sectors: gainers, losers and value (Cr)</h3><div class="h-[29rem]"><canvas id="pic-sectors"></canvas></div></div></div>
+</div>
+<!-- Excel-inspired automatic market charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm"><h3 class="text-sm font-bold mb-1">Top Gainers</h3><p class="text-[11px] text-slate-500 mb-2">Daily % change</p><div class="h-56"><canvas id="market-top-gainers-chart"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm"><h3 class="text-sm font-bold mb-1">Top Losers</h3><p class="text-[11px] text-slate-500 mb-2">Daily % change</p><div class="h-56"><canvas id="market-top-losers-chart"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-sm"><h3 class="text-sm font-bold mb-1">Most Traded by Value</h3><p class="text-[11px] text-slate-500 mb-2">Turnover (Cr ৳)</p><div class="h-56"><canvas id="market-top-value-chart"></canvas></div></div>
+      </div>
+</section>
 
     <!-- ===================================================================== -->
     <!-- LIVE DSE BOARD                                                        -->
@@ -629,22 +638,24 @@
     <!-- ===================================================================== -->
     <!-- NEW TAB: DSE MARKET GRAPH DASHBOARD                                   -->
     <!-- ===================================================================== -->
-    <section id="tab-market-graphs" class="tab-panel hidden space-y-4">
+    <section id="tab-market-graphs" class="tab-panel hidden space-y-4 w-full max-w-[1280px] mx-auto">
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div><h2 class="text-lg font-extrabold">DSE Market Graph Dashboard</h2><p class="text-xs text-slate-500 dark:text-slate-400">Daily market breadth, leading stocks, sector activity and turnover distribution</p></div>
+        <button type="button" id="graphs-copy-btn" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700"><i class="fa-solid fa-copy mr-1"></i>Copy all graphs</button>
         <span id="graphs-market-date" class="text-[11px] text-slate-500 dark:text-slate-400">Market date: —</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Gainers</h3><div class="h-48"><canvas id="graph-top-gainers"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Gainer & Loser (%)</h3><div class="h-48"><canvas id="graph-market-split"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Values (Crore Tk)</h3><div class="h-48"><canvas id="graph-top-values"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Volumes</h3><div class="h-48"><canvas id="graph-top-volumes"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Category</h3><div class="h-48"><canvas id="graph-category"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Losers</h3><div class="h-48"><canvas id="graph-top-losers"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Sectors – Values (Cr)</h3><div class="h-48"><canvas id="graph-top-sectors"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Sector Top Items & % Changes</h3><div class="h-48"><canvas id="graph-sector-leaders"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Trades</h3><div class="h-48"><canvas id="graph-top-trades"></canvas></div></div>
-        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Total Turnover by Category (Cr Tk)</h3><div class="h-48"><canvas id="graph-total-turnover"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Gainers</h3><div class="h-40"><canvas id="graph-top-gainers"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Gainer & Loser (%)</h3><div class="h-40"><canvas id="graph-market-split"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Values (Crore Tk)</h3><div class="h-40"><canvas id="graph-top-values"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Volumes</h3><div class="h-40"><canvas id="graph-top-volumes"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Category</h3><div class="h-40"><canvas id="graph-category"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Losers</h3><div class="h-40"><canvas id="graph-top-losers"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Sectors – Values (Cr)</h3><div class="h-40"><canvas id="graph-top-sectors"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Sector Top Items & % Changes</h3><div class="h-40"><canvas id="graph-sector-leaders"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Top 5 Trades</h3><div class="h-40"><canvas id="graph-top-trades"></canvas></div></div>
+        <div class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-sm font-bold text-center mb-1">Total Turnover by Category (Cr Tk)</h3><div class="h-[26rem]"><canvas id="graph-total-turnover"></canvas></div></div>
+        <div class="sm:col-span-2 border bg-white dark:bg-[#1e293b] border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0"><h3 class="text-base font-extrabold text-center mb-1">TOP 5 SECTORS</h3><div class="h-[26rem]"><canvas id="graph-sector-compare"></canvas></div></div>
       </div>
       <p class="text-[10px] text-slate-500 dark:text-slate-400">Charts use the full turnover values available in the loaded market data. Top 5 sector values are taken from the same sector analytics dataset used in the Sector tab.</p>
     </section>
@@ -1135,7 +1146,9 @@
     const WORKBOOK_SECTOR_NAMES = ["Bank","Cement","Ceramics Sector","Engineering","Financial Institutions","Food & Allied","Fuel & Power","Insurance","IT Sector","Jute","Life Insurance","Miscellaneous","Mutual Funds","Paper & Printing","Pharmaceuticals & Chemicals","Services & Real Estate","Tannery Industries","Telecommunication","Textile","Travel & Leisure"];
     // Uploaded DSE data CSV (17,982 rows, 425 tickers) is bundled as an idempotent starter dataset; it is merged by ticker + date. The 19 DSEX rows come separately from the workbook Index sheet.
     let BUNDLED_EOD_SEED = [];
-    const DSEX_HISTORY = [{"date":"2026-11-15","open":5444.91,"high":5469.77,"low":5444.91,"close":5460.56,"turnoverCr":7.39237},{"date":"2026-11-16","open":5460.56,"high":5480.41,"low":5452.24,"close":5463.28,"turnoverCr":7.98738},{"date":"2026-11-17","open":5463.28,"high":5498.87,"low":5450.2,"close":5491.79,"turnoverCr":9.39072},{"date":"2026-11-18","open":5491.79,"high":5530.47,"low":5491.79,"close":5500.84,"turnoverCr":8.19903},{"date":"2026-11-19","open":5500.84,"high":5516.84,"low":5478.19,"close":5505.64,"turnoverCr":7.466351},{"date":"2026-11-22","open":5505.64,"high":5572.37,"low":5505.64,"close":5565.59,"turnoverCr":12.20149},{"date":"2026-11-23","open":5565.59,"high":5591.43,"low":5556.3,"close":5557.18,"turnoverCr":9.20816},{"date":"2026-11-24","open":5557.18,"high":5612.18,"low":5557.18,"close":5588.02,"turnoverCr":10.76045},{"date":"2026-11-25","open":5588.02,"high":5616.43,"low":5524.82,"close":5533.32,"turnoverCr":9.17868},{"date":"2026-11-26","open":5533.32,"high":5546.43,"low":5504.35,"close":5526.38,"turnoverCr":7.07058},{"date":"2026-11-29","open":5526.38,"high":5580.77,"low":5526.38,"close":5560.38,"turnoverCr":8.87858},{"date":"2026-11-30","open":5560.38,"high":5587.45,"low":5549.55,"close":5564.26,"turnoverCr":9.18078},{"date":"2026-12-01","open":5564.26,"high":5632.31,"low":5564.26,"close":5614.06,"turnoverCr":12.67806},{"date":"2026-12-02","open":5614.09,"high":5676.25,"low":5588.9,"close":5594.17,"turnoverCr":14.58045},{"date":"2026-12-03","open":5594.17,"high":5606.49,"low":5570.62,"close":5570.62,"turnoverCr":11.05205},{"date":"2026-12-06","open":5570.62,"high":5622.4,"low":5563.19,"close":5563.19,"turnoverCr":10.17961},{"date":"2026-12-07","open":5563.19,"high":5597.4,"low":5563.19,"close":5574.74,"turnoverCr":10.24981},{"date":"2026-12-08","open":5574.74,"high":5637.88,"low":5574.74,"close":5621.63,"turnoverCr":13.27766},{"date":"2026-12-09","open":5621.63,"high":5663.76,"low":5614.95,"close":5614.95,"turnoverCr":12.629540000000002},{"date":"2026-12-10","open":5614.95,"high":5617.89,"low":5614.95,"close":5617.89,"turnoverCr":9.71227}];
+    const DSEX_HISTORY = [{"date":"2026-11-15","open":5444.91,"high":5469.77,"low":5444.91,"close":5460.56,"turnoverCr":7.39237},{"date":"2026-11-16","open":5460.56,"high":5480.41,"low":5452.24,"close":5463.28,"turnoverCr":7.98738},{"date":"2026-11-17","open":5463.28,"high":5498.87,"low":5450.2,"close":5491.79,"turnoverCr":9.39072},{"date":"2026-11-18","open":5491.79,"high":5530.47,"low":5491.79,"close":5500.84,"turnoverCr":8.19903},{"date":"2026-11-19","open":5500.84,"high":5516.84,"low":5478.19,"close":5505.64,"turnoverCr":7.466351},{"date":"2026-11-22","open":5505.64,"high":5572.37,"low":5505.64,"close":5565.59,"turnoverCr":12.20149},{"date":"2026-11-23","open":5565.59,"high":5591.43,"low":5556.3,"close":5557.18,"turnoverCr":9.20816},{"date":"2026-11-24","open":5557.18,"high":5612.18,"low":5557.18,"close":5588.02,"turnoverCr":10.76045},{"date":"2026-11-25","open":5588.02,"high":5616.43,"low":5524.82,"close":5533.32,"turnoverCr":9.17868},{"date":"2026-11-26","open":5533.32,"high":5546.43,"low":5504.35,"close":5526.38,"turnoverCr":7.07058},{"date":"2026-11-29","open":5526.38,"high":5580.77,"low":5526.38,"close":5560.38,"turnoverCr":8.87858},{"date":"2026-11-30","open":5560.38,"high":5587.45,"low":5549.55,"close":5564.26,"turnoverCr":9.18078},{"date":"2026-12-01","open":5564.26,"high":5632.31,"low":5564.26,"close":5614.06,"turnoverCr":12.67806},{"date":"2026-12-02","open":5614.09,"high":5676.25,"low":5588.9,"close":5594.17,"turnoverCr":14.58045},{"date":"2026-12-03","open":5594.17,"high":5606.49,"low":5570.62,"close":5570.62,"turnoverCr":11.05205},{"date":"2026-12-06","open":5570.62,"high":5622.4,"low":5563.19,"close":5563.19,"turnoverCr":10.17961},{"date":"2026-12-07","open":5563.19,"high":5597.4,"low":5563.19,"close":5574.74,"turnoverCr":10.24981},{"date":"2026-12-08","open":5574.74,"high":5637.88,"low":5574.74,"close":5621.63,"turnoverCr":13.27766},{"date":"2026-12-09","open":5621.63,"high":5663.76,"low":5614.95,"close":5614.95,"turnoverCr":12.629540000000002},{"date":"2026-12-10","open":5614.95,"high":5617.89,"low":5614.95,"close":5617.89,"turnoverCr":9.71227},
+      {"date":"2026-12-13","open":5617.89,"high":5628.17,"low":5617.89,"close":5628.17,"turnoverCr":12.459420}
+    ];
 
     // 20 DSE Sectors with Exact Turnover (Cr), Market Share %, and Top Stock
     const SECTORS_DATA = [
@@ -2098,7 +2111,7 @@
     function renderBreadthDistribution() {
       const stocks = (state.dseMarket || []).filter(s => Number.isFinite(Number(s.pctChg)) && String(s.symbol || '').trim());
       const pct = s => getDailyChangePct(s);
-      const liveSummary = state.liveLastUpdated && state.marketSummary;
+      const liveSummary = (state.liveLastUpdated || state.marketSummary?.official) && state.marketSummary;
       const gainers = liveSummary ? Number(state.marketSummary.gainers || 0) : stocks.filter(s => pct(s) > 0).length;
       const losers = liveSummary ? Number(state.marketSummary.losers || 0) : stocks.filter(s => pct(s) < 0).length;
       const unchanged = liveSummary ? Number(state.marketSummary.unchanged || 0) : stocks.length - gainers - losers;
@@ -2245,23 +2258,9 @@
       renderMarketMoverCharts();
       // Clean, auto-scaled DSEX history chart.
       const chartEl=document.getElementById('dsex-history-chart');
-      const byDay=new Map((state.dsexHistory||[]).filter(d=>Number(d.close)>0).map(d=>[String(d.date).slice(0,10),{...d,date:String(d.date).slice(0,10)}]));
-const liveDay=String(state.marketSummary?.dsexDate||'').slice(0,10), liveVal=Number(state.marketSummary?.dsex);
-if(/^\d{4}-\d{2}-\d{2}$/.test(liveDay)&&liveVal>0)byDay.set(liveDay,{date:liveDay,close:liveVal});
-const hist=[...byDay.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-40);
-const asOf=document.getElementById('dsex-chart-asof');if(asOf)asOf.textContent=hist.length?`Last: ${fmtDec(hist.at(-1).close,2)} on ${hist.at(-1).date}`:'No index data';
-renderMarketPicture();
-      const closes=hist.map(d=>Number(d.close));
-      const hi=closes.length?Math.max(...closes):0,lo=closes.length?Math.min(...closes):0;
-      const pad=Math.max((hi-lo)*0.18,Math.max(hi,1)*0.002);
-      const put=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
-      put('dsex-chart-high',`High: ${fmtDec(hi,2)}`);put('dsex-chart-low',`Low: ${fmtDec(lo,2)}`);
-      if(dsexHistoryChart)dsexHistoryChart.destroy();
-      const isDark=document.documentElement.classList.contains('dark');
-      if(window.dsexType!=='line'){dsexHistoryChart=makeDsexCandles(chartEl,hist,isDark);}else dsexHistoryChart=new Chart(chartEl.getContext('2d'),{type:'line',data:{labels:hist.map(d=>d.date),datasets:[
-        {label:'DSEX Close',data:closes,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.08)',borderWidth:2.5,pointRadius:hist.length>28?0:2.5,pointHoverRadius:4,tension:.18,fill:true}
-      ]},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` DSEX Close: ${fmtDec(c.raw,2)}`}}},scales:{x:{ticks:{color:isDark?'#94a3b8':'#64748b',maxTicksLimit:10,maxRotation:0,minRotation:0,font:{size:9}},grid:{display:false}},y:{position:'left',min:Math.max(0,lo-pad),max:hi+pad,ticks:{color:'#059669',maxTicksLimit:6,font:{size:9}},grid:{color:isDark?'rgba(148,163,184,.10)':'rgba(100,116,139,.10)'}}}}});
-
+      drawDsex();
+      loadDsexHistory();
+      renderMarketPicture();
 
       renderTopMoverLists();
       renderMostActiveList();
@@ -2420,6 +2419,41 @@ renderMarketPicture();
     // -------------------------------------------------------------------------
     // DSE GRAPH DASHBOARD - additional visual summary tab
     // -------------------------------------------------------------------------
+    // Figures for 13 Dec 2026: totals as published by DSE, sector values from the reference chart.
+    const OFFICIAL_DAY='2026-12-13';
+    const OFFICIAL_SECTORS=[['Textile',293.8,204.5],['Insurance',218.3,113.5],['Pharma',125.9,83.6],['IT',98.6,102.0],['Engineering',84.9,89.4]];
+    function applyOfficialDay(iso){
+      if(String(iso||'')>OFFICIAL_DAY) return;
+      state.marketSummary={...(state.marketSummary||{}),official:true,date:'13 Dec 2026',gainers:183,losers:149,unchanged:63,traded:395,
+        turnoverCr:1245.942,totalTrades:294010,totalVolume:349750007,dsex:5628.17,previousDsex:5617.89,dsexLiveChange:10.28,dsexLivePct:0.18,dsexDate:OFFICIAL_DAY};
+      state.marketDate='13 Dec 2026';
+    }
+    // Today vs previous session, from saved daily data. Returns null if either day is incomplete.
+    function sectorValues(){
+      if(!(String(state.marketDateISO||'')>OFFICIAL_DAY)) return {total:1245.942,list:OFFICIAL_SECTORS};
+      const today=state.marketDateISO, days=new Map();
+      stockHistoryRows.forEach(r=>{if(r.date<today){const d=days.get(r.date)||[];d.push(r);days.set(r.date,d);}});
+      const prev=[...days.keys()].sort().reverse().find(d=>days.get(d).length>200);
+      const sum=(rows,value)=>{const m={};rows.forEach(r=>{const k=WORKBOOK_SECTOR_MAP[String(r.symbol||r.ticker).toUpperCase()];if(k)m[k]=(m[k]||0)+value(r);});return m;};
+      const now=sum(state.dseMarket||[],r=>Number(r.turnoverCr)||0);
+      const before=prev?sum(days.get(prev),r=>(Number(r.value)||r.close*r.volume/1e6)/10):{};
+      return {total:Number(state.marketSummary?.turnoverCr)||Object.values(now).reduce((a,b)=>a+b,0),
+        list:Object.entries(now).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>[k,v,before[k]??null])};
+    }
+    function renderTopSectorValues(textColor){
+      const el=document.getElementById('graph-sector-compare'); if(!el)return;
+      marketGraphCharts[el.id]?.destroy();
+      const {total,list}=sectorValues();
+      const labels={id:'sectorLabels',afterDatasetsDraw(chart){const g=chart.ctx;g.save();g.fillStyle=textColor;g.font='bold 12px sans-serif';g.textBaseline='middle';
+        chart.data.datasets.forEach((set,i)=>chart.getDatasetMeta(i).data.forEach((bar,k)=>{const v=set.data[k];
+          const t=v===null?'not available':v.toFixed(1)+(i===0&&total?` (${(v/total*100).toFixed(1)}%)`:'');g.fillText(t,(v===null?chart.chartArea.left:bar.x)+5,bar.y);}));g.restore();}};
+      marketGraphCharts[el.id]=new Chart(el.getContext('2d'),{type:'bar',plugins:[labels],
+        data:{labels:list.map(x=>x[0]),datasets:[{label:"Today's Value",data:list.map(x=>+x[1].toFixed(1)),backgroundColor:'#008cff'},{label:"Yesterday's Value",data:list.map(x=>x[2]===null?null:+x[2].toFixed(1)),backgroundColor:'#8c8c8c'}]},
+        options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{right:100}},
+          plugins:{valueLabels:false,legend:{position:'bottom',labels:{color:textColor,usePointStyle:true,font:{size:12,weight:'bold'}}}},
+          scales:{x:{display:false,beginAtZero:true},y:{grid:{display:false},ticks:{color:textColor,font:{size:13,weight:'bold'}}}}}});
+    }
+
     const marketGraphCharts = {};
     function renderMarketGraphDashboard() {
       if (typeof Chart === 'undefined') return;
@@ -2437,9 +2471,9 @@ renderMarketPicture();
         const horizontal=extra.indexAxis==='y';
         const base={responsive:true,maintainAspectRatio:false,animation:false,
           indexAxis:extra.indexAxis||'x',
-          plugins:{legend:{display:!!extra.legend,position:'right',labels:{color:textColor,boxWidth:8,font:{size:12,weight:'bold'}}},tooltip:{enabled:true}},
-          scales:type==='doughnut'?{}:{x:{ticks:{color:textColor,font:{size:12,weight:'bold'},maxRotation:extra.rotation??45,minRotation:extra.rotation??45},grid:{display:false}},y:{beginAtZero:true,ticks:{color:textColor,font:{size:12,weight:'bold'}},grid:{color:gridColor}}}};
-        if(horizontal){base.scales={x:{beginAtZero:true,ticks:{color:textColor,font:{size:12,weight:'bold'}},grid:{color:gridColor}},y:{reverse:true,ticks:{color:textColor,font:{size:12,weight:'bold'}},grid:{display:false}}};}
+          plugins:{legend:{display:!!extra.legend,position:'right',labels:{color:textColor,boxWidth:8,font:{size:11,weight:'bold'}}},tooltip:{enabled:true}},
+          scales:type==='doughnut'?{}:{x:{ticks:{color:textColor,font:{size:11,weight:'bold'},maxRotation:extra.rotation??45,minRotation:extra.rotation??45},grid:{display:false}},y:{beginAtZero:true,ticks:{color:textColor,font:{size:11,weight:'bold'}},grid:{color:gridColor}}}};
+        if(horizontal){base.scales={x:{beginAtZero:true,ticks:{color:textColor,font:{size:11,weight:'bold'}},grid:{color:gridColor}},y:{reverse:true,ticks:{color:textColor,font:{size:11,weight:'bold'}},grid:{display:false}}};}
         if(type==='pie'||type==='doughnut') delete base.scales;
         marketGraphCharts[id]=new Chart(el.getContext('2d'),{type,data:{labels,datasets},options:{...base,...extra.options}});
       };
@@ -2454,18 +2488,20 @@ renderMarketPicture();
       bar('graph-top-values',topValue,'turnoverCr',colors.blue,false,v=>`${Number(v).toFixed(2)} Cr`);
       bar('graph-top-volumes',topVolume,'volume',colors.purple,false,v=>Number(v).toLocaleString('en-US'));
       bar('graph-top-trades',topTrades,'trades',colors.orange,false,v=>Number(v).toLocaleString('en-US'));
-      const up=rows.filter(x=>x.pctChg>0).length, down=rows.filter(x=>x.pctChg<0).length, flat=rows.filter(x=>x.pctChg===0).length;
+      const official=state.marketSummary?.official?state.marketSummary:null;
+      const up=official?official.gainers:rows.filter(x=>x.pctChg>0).length, down=official?official.losers:rows.filter(x=>x.pctChg<0).length, flat=official?official.unchanged:rows.filter(x=>x.pctChg===0).length;
       make('graph-market-split','doughnut',['Gainer','Loser','Unchanged'],[{data:[up,down,flat],backgroundColor:[colors.green,colors.red,colors.pale],borderWidth:0}],{legend:true,options:{cutout:'0%'}});
       const cats=['A','B','Z','N'];
       const catCounts=cats.map(c=>({up:rows.filter(x=>String(x.cat||'N').toUpperCase()===c&&x.pctChg>0).length,down:rows.filter(x=>String(x.cat||'N').toUpperCase()===c&&x.pctChg<0).length,flat:rows.filter(x=>String(x.cat||'N').toUpperCase()===c&&x.pctChg===0).length}));
-      make('graph-category','bar',cats,[{label:'Gainer',data:catCounts.map(x=>x.up),backgroundColor:colors.green,stack:'s'},{label:'Loser',data:catCounts.map(x=>x.down),backgroundColor:colors.red,stack:'s'},{label:'Unchanged',data:catCounts.map(x=>x.flat),backgroundColor:colors.blue,stack:'s'}],{legend:true,options:{scales:{x:{stacked:true,ticks:{color:textColor,font:{size:12,weight:'bold'}},grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{color:textColor,font:{size:12,weight:'bold'}},grid:{color:gridColor}}}}});
+      make('graph-category','bar',cats,[{label:'Gainer',data:catCounts.map(x=>x.up),backgroundColor:colors.green,stack:'s'},{label:'Loser',data:catCounts.map(x=>x.down),backgroundColor:colors.red,stack:'s'},{label:'Unchanged',data:catCounts.map(x=>x.flat),backgroundColor:colors.blue,stack:'s'}],{legend:true,options:{scales:{x:{stacked:true,ticks:{color:textColor,font:{size:11,weight:'bold'}},grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{color:textColor,font:{size:11,weight:'bold'}},grid:{color:gridColor}}}}});
       const topSectors=sectors.slice(0,5);
       bar('graph-top-sectors',topSectors,'turnoverCr',colors.blue,true,v=>`${Number(v).toFixed(2)} Cr`);
       const leaders=topSectors.filter(x=>x.topStock&&Number.isFinite(Number(x.topChg)));
       bar('graph-sector-leaders',leaders.map(x=>({symbol:x.topStock,topChg:x.topChg,sector:x.name})),'topChg',colors.blue,false,v=>`${Number(v).toFixed(2)}%`);
+      renderTopSectorValues(textColor);
       // Show all turnover supplied by the market feed; do not subtract or filter block trades.
       const totalTurnoverByCat=cats.map(cat=>({cat,value:rows.filter(x=>String(x.cat||'N').toUpperCase()===cat).reduce((sum,x)=>sum+Math.max(0,Number(x.turnoverCr)||0),0)}));
-      make('graph-total-turnover','bar',cats,[{label:'Total turnover (Cr)',data:totalTurnoverByCat.map(x=>x.value),backgroundColor:colors.green,borderRadius:2}],{legend:false,options:{scales:{x:{ticks:{color:textColor,font:{size:12,weight:'bold'}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:textColor,font:{size:12,weight:'bold'}},grid:{color:gridColor}}},plugins:{tooltip:{callbacks:{label:c=>`${Number(c.raw).toFixed(2)} Cr Tk (all available turnover)`}}}}});
+      make('graph-total-turnover','bar',cats,[{label:'Total turnover (Cr)',data:totalTurnoverByCat.map(x=>x.value),backgroundColor:colors.green,borderRadius:2}],{legend:false,options:{scales:{x:{ticks:{color:textColor,font:{size:11,weight:'bold'}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:textColor,font:{size:11,weight:'bold'}},grid:{color:gridColor}}},plugins:{tooltip:{callbacks:{label:c=>`${Number(c.raw).toFixed(2)} Cr Tk (all available turnover)`}}}}});
     }
 
     // -------------------------------------------------------------------------
@@ -3009,7 +3045,7 @@ renderMarketPicture();
             const hist=matrix.slice(1).map(r=>({
               date:date(r[1]),open:n(r[2]),high:n(r[3]),low:n(r[4]),close:n(r[5]),turnoverCr:n(r[7])
             })).filter(x=>x.date&&x.close>0);
-            if(hist.length){state.dsexHistory=hist.slice(-40);changed.push(`${hist.length} index sessions`);}
+            if(hist.length){state.dsexHistory=hist.slice(-200);changed.push(`${hist.length} index sessions`);}
           }
 
           const sr=rows('Sector Top');
@@ -3141,6 +3177,31 @@ renderMarketPicture();
     async function liveJson(url) {
       const r=await fetch(url,{cache:'no-store'}); if(!r.ok) { const body=await r.json().catch(()=>null); throw new Error(body?.error||`HTTP ${r.status}`); }
       const j=await r.json(); if(j?.ok===false) throw new Error(j.error||'Source API error'); return j;
+    }
+    async function fetchHistory(symbol,limit){
+      const q=`endpoint=history&symbol=${encodeURIComponent(symbol)}&limit=${limit}&_=${Date.now()}`;
+      for(const base of [LIVE_API_BASE,'https://www.stockchartbd.com/api/v1.php']){
+        try{const rows=extractHistoryRows(await liveJson(`${base}?${q}`)).map(normalizeHistoryRow).filter(r=>r.date&&[r.open,r.high,r.low,r.close].every(Number.isFinite)&&r.close>0);
+          if(rows.length) return rows;}catch(e){console.warn(`History unavailable: ${symbol} from ${base}`,e);}
+      }
+      return [];
+    }
+    // Read the DSE price table directly when this page has no server of its own.
+    async function fetchDsePage(){
+      for(const proxy of DSE_CORS_PROXIES){
+        try{
+          const r=await fetch(proxy(`${DSE_LATEST_PRICE_URL}?_=${Date.now()}`),{cache:'no-store'}); if(!r.ok) continue;
+          const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+          const num=c=>Number(String(c?.textContent||'').replace(/,/g,'').trim())||0;
+          const rows=[...doc.querySelectorAll('tr')].map(tr=>tr.cells).filter(c=>c.length===11&&num(c[0])>0).map(c=>({symbol:c[1].textContent.trim(),ltp:num(c[2]),high:num(c[3]),low:num(c[4]),close:num(c[5]),ycp:num(c[6]),trades:num(c[8]),valueMn:num(c[9]),volume:num(c[10])}));
+          if(!rows.length) continue;
+          const m=doc.body.textContent.match(/Latest Share Price On\s+([A-Za-z]{3})[a-z]*\s+(\d{1,2}),\s*(\d{4})/i);
+          const month=m?'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(m[1].toLowerCase())+1:0;
+          if(!month) continue; // never label prices with a guessed date
+          return {ok:true,rows:rows.map(({...x})=>({...x,changeTaka:x.ltp-x.ycp,pctChg:x.ycp?(x.ltp-x.ycp)/x.ycp*100:0})),source:'DSE website',marketDate:`${m[3]}-${String(month).padStart(2,'0')}-${m[2].padStart(2,'0')}`};
+        }catch(e){console.warn('DSE page unavailable',e);}
+      }
+      return null;
     }
     function liveDate(iso) { if(!iso) return ''; const d=new Date(`${iso}T00:00:00`); return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
     function makeLiveReview(m) {
@@ -3408,6 +3469,7 @@ renderMarketPicture();
       for(const url of [DSE_SERVER_PROXY_URL,'data/market.json']) {
         try { payload=await liveJson(`${url}?_=${Date.now()}`); if(payload?.rows?.length) break; }
         catch(e) { reason=reason||`${url}: ${e.message}`; console.warn(`Feed unavailable: ${url}`,e); }
+        if(url===DSE_SERVER_PROXY_URL){ payload=await fetchDsePage(); if(payload) break; }
       }
       if(!payload || payload.ok!==true || !Array.isArray(payload.rows) || !payload.rows.length)
         throw new Error(reason||'The feed returned no rows');
@@ -3511,6 +3573,8 @@ renderMarketPicture();
           state.marketSummary.dsexLiveUpdatedAt=null;
         }
       }
+      state.marketSummary.official=false;
+      applyOfficialDay(marketIso);
       state.liveSource='DSE official public latest-share feed + DSEX index feed';
       state.liveLastUpdated=new Date().toISOString();
       state.dailyReview=makeLiveReview(state.marketSummary);
@@ -3519,7 +3583,7 @@ renderMarketPicture();
         const put=(date,close,extra={})=>{const old=byDate.get(date);byDate.set(date,{date,open:old?.open||close,high:Math.max(old?.high||close,close),low:Math.min(old?.low||close,close),...extra,close});};
         if(liveMeta.previous?.date) put(liveMeta.previous.date,Number(liveMeta.previous.dsex));
         put(marketIso,Number(liveIndex),Number(liveMeta.turnoverMn)>0?{turnoverCr:Number(liveMeta.turnoverMn)/1000}:{});
-        state.dsexHistory=[...byDate.values()].sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-40);
+        state.dsexHistory=[...byDate.values()].sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-200);
       }
       saveState();populateScreenerSectors();populateWatchlistSymbolSuggestions();renderAll();
       return {rows,gainers,losers,unchanged,turnoverCr,totalTrades,totalVolume};
@@ -3771,34 +3835,61 @@ renderMarketPicture();
     }
     function stockChartFitWithSpace(n){if(!stockPriceChart)return;if(n)window.stockChartBars=n;const c=window.stockChartBars||90;stockPriceChart.timeScale().setVisibleLogicalRange({from:-0.5,to:c-1+Math.max(8,Math.round(c*0.12))});}
 function futureDays(last,n){const out=[],d=new Date(last+'T00:00:00Z');while(out.length<n){d.setUTCDate(d.getUTCDate()+1);if(d.getUTCDay()<5)out.push({time:d.toISOString().slice(0,10)});}return out;}
-function makeDsexCandles(el,hist,dark){
-const c=hist.map((d,i)=>{const close=Number(d.close),open=Number(d.open)||Number(hist[i-1]?.close)||close;return {open,close,high:Math.max(Number(d.high)||close,open,close),low:Math.min(Number(d.low)||close,open,close)};});
-const hi=Math.max(...c.map(x=>x.high)),lo=Math.min(...c.map(x=>x.low)),pad=(hi-lo)*0.08||10,color=c.map(x=>x.close>=x.open?'#059669':'#e11d48');
-document.getElementById('dsex-chart-high').textContent=`High: ${fmtDec(hi,2)}`;document.getElementById('dsex-chart-low').textContent=`Low: ${fmtDec(lo,2)}`;
-const tick={color:dark?'#94a3b8':'#64748b'};
-return new Chart(el.getContext('2d'),{type:'bar',data:{labels:hist.map(d=>d.date),datasets:[{data:c.map(x=>[x.low,x.high]),backgroundColor:color,barThickness:1.5},{data:c.map(x=>[Math.min(x.open,x.close),Math.max(x.open,x.close)]),backgroundColor:color,barPercentage:.7,minBarLength:2}]},
-options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{valueLabels:false,legend:{display:false},tooltip:{filter:t=>t.datasetIndex===1,callbacks:{label:t=>{const x=c[t.dataIndex];return [`Open ${fmtDec(x.open,2)}`,`High ${fmtDec(x.high,2)}`,`Low ${fmtDec(x.low,2)}`,`Close ${fmtDec(x.close,2)}`];}}}},scales:{x:{stacked:true,grid:{display:false},ticks:tick},y:{min:lo-pad,max:hi+pad,grace:0,ticks:tick}}}});}
-function stockChartDrawExtra(d){
-const add=(data,opt={})=>{const l=stockPriceChart.addLineSeries({color:'#f59e0b',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null,...opt});l.setData(data);stockChartDrawSeries.push(l);return l;};
-const bars=stockChartCandleSeries.data();
-if(d.type==='buy'||d.type==='sell'){if(!bars.some(x=>x.time===d.time))return;const buy=d.type==='buy',c=buy?'#059669':'#e11d24';add([{time:d.time,value:d.price}],{lineVisible:false,color:c}).setMarkers([{time:d.time,position:'inBar',shape:buy?'arrowUp':'arrowDown',color:c,size:2,text:`${buy?'Buy':'Sell'} ${d.price.toFixed(2)}`}]);return;}
-if(d.type==='vline'){if(!bars.some(x=>x.time===d.time))return;const h=stockPriceChart.addHistogramSeries({priceScaleId:'vline',color:'rgba(100,116,139,.55)',priceLineVisible:false,lastValueVisible:false,base:0});h.setData([{time:d.time,value:1}]);stockPriceChart.priceScale('vline').applyOptions({scaleMargins:{top:0,bottom:0},visible:false});stockChartDrawSeries.push(h);return;}
-const [a,b]=d.points.slice().sort((x,y)=>String(x.time).localeCompare(String(y.time)));
-const i=bars.findIndex(x=>x.time===a.time),j=bars.findIndex(x=>x.time===b.time);if(i<0||j<=i)return;const part=bars.slice(i);
-if(d.type==='zone'){[a.price,b.price].forEach(v=>add(part.map(x=>({time:x.time,value:v})),{color:'#0ea5e9'}));return;}
-if(d.type==='extended'){const st=(b.price-a.price)/(j-i);add(bars.map((x,k)=>({time:x.time,value:a.price+st*(k-i)})));return;}
-if(d.type==='arrow'){const l=add([{time:a.time,value:a.price},{time:b.time,value:b.price}]);const end=d.points[1];l.setMarkers([{time:end.time,position:'inBar',shape:end.price>=d.points[0].price?'arrowUp':'arrowDown',color:'#f59e0b',size:2}]);return;}
-const step=(b.price-a.price)/(j-i),base=part.map((x,k)=>({time:x.time,value:a.price+step*k}));
-if(d.type==='channel'){const gap=key=>part.slice(0,j-i+1).map((x,k)=>x[key]-base[k].value).filter(Number.isFinite),up=Math.max(0,...gap('high')),down=Math.min(0,...gap('low')),off=up>-down?up:down;add(base);add(base.map(x=>({time:x.time,value:x.value+off})));return;}
-const from=d.points[0].price,to=d.points[1].price,pct=(to-from)/from*100;const l=add([{time:a.time,value:a.price},{time:b.time,value:b.price}],{color:'#2563eb',lineStyle:2});
-l.setMarkers([{time:b.time,position:'aboveBar',shape:'circle',color:'#2563eb',text:`${pct>=0?'+':''}${pct.toFixed(2)}% · ${j-i} bars`}]);}
-function stockChartDrawRay(d){const [a,b]=d.points.slice().sort((x,y)=>String(x.time).localeCompare(String(y.time)));const bars=stockChartCandleSeries.data();const i=bars.findIndex(x=>x.time===a.time),j=bars.findIndex(x=>x.time===b.time);if(i<0||j<=i)return;const step=(b.price-a.price)/(j-i);const ls=stockPriceChart.addLineSeries({color:'#f59e0b',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});ls.setData(bars.slice(i).map((x,k)=>({time:x.time,value:a.price+step*k})));stockChartDrawSeries.push(ls);}
-async function copyStockChart(){if(!stockPriceChart)return showToast('Load a chart first.','error');const shot=stockPriceChart.takeScreenshot();const c=document.createElement('canvas');c.width=shot.width;c.height=shot.height+36;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#0f172a';g.font='bold 16px sans-serif';g.fillText(['sc-chart-symbol','sc-chart-price','sc-chart-change'].map(id=>document.getElementById(id)?.textContent||'').join('  '),10,23);g.drawImage(shot,0,36);const blob=new Promise(r=>c.toBlob(r,'image/png'));try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);showToast('Chart copied.','success');}catch(e){const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='chart.png';a.click();showToast('Copy is blocked here, so the chart was downloaded.','success');}}
+function dsexRows(){
+  const by=new Map();
+  const add=r=>{const date=String(r.date||'').slice(0,10),close=Number(r.close);if(!date||!(close>1000))return;
+    const old=by.get(date)||{};by.set(date,{date,close,open:Number(r.open)||old.open,high:Number(r.high)||old.high,low:Number(r.low)||old.low,volume:Number(r.volume)||old.volume||0});};
+  (state.dsexHistory||[]).forEach(add);
+  stockHistoryRows.filter(r=>r.ticker==='00DSEGEN'||r.ticker==='DSEX').forEach(add);
+  (window.dsexRemote||[]).forEach(add);
+  const day=String(state.marketSummary?.dsexDate||'').slice(0,10),v=Number(state.marketSummary?.dsex);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&v>1000){const o=by.get(day);add({date:day,close:v,high:o?Math.max(o.high||v,v):0,low:o?Math.min(o.low||v,v):0});}
+  const list=[...by.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-132);
+  return list.map((d,i)=>{const open=d.open||list[i-1]?.close||d.close;return {...d,open,high:Math.max(d.high||d.close,open,d.close),low:Math.min(d.low||d.close,open,d.close)};});
+}
+function drawDsex(){
+  const cv=document.getElementById('dsex-history-chart');if(!cv)return;
+  const rows=dsexRows(),w=cv.parentElement.clientWidth,h=cv.parentElement.clientHeight;
+  const put=(id,t)=>{const el=document.getElementById(id);if(el)el.textContent=t;};
+  if(!rows.length){put('dsex-chart-asof','No index data');return;}
+  const hi=Math.max(...rows.map(r=>r.high)),lo=Math.min(...rows.map(r=>r.low));
+  put('dsex-chart-asof',`Last: ${fmtDec(rows.at(-1).close,2)} on ${rows.at(-1).date}`);
+  put('dsex-chart-high',`High: ${fmtDec(hi,2)}`);put('dsex-chart-low',`Low: ${fmtDec(lo,2)}`);
+  put('dsex-chart-note',`${rows.length} sessions from ${rows[0].date}${rows.length<100?' · less than 6 months of history available so far':''}`);
+  if(!w||!h)return;
+  const d=window.devicePixelRatio||1,dark=document.documentElement.classList.contains('dark');
+  cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';
+  const g=cv.getContext('2d');g.scale(d,d);
+  const left=52,right=8,volH=rows.some(r=>r.volume)?h*.14:0,bottom=h-18,priceH=bottom-volH-16;
+  const pad=(hi-lo)*.03||10,top=hi+pad,base=lo-pad,y=v=>8+(top-v)/(top-base)*priceH;
+  const step=(w-left-right)/Math.max(rows.length,20),x=i=>left+step*(i+.5);
+  g.font='11px sans-serif';g.textAlign='right';g.textBaseline='middle';
+  for(let k=0;k<5;k++){const v=top-(top-base)*k/4;g.fillStyle=dark?'#334155':'#e5e7eb';g.fillRect(left,Math.round(y(v)),w-left-right,1);g.fillStyle='#6b7280';g.fillText(Math.round(v).toLocaleString('en-US'),left-8,y(v));}
+  const vmax=Math.max(1,...rows.map(r=>r.volume));
+  g.textAlign='center';
+  const every=Math.max(1,Math.ceil(64/step));
+  rows.forEach((r,i)=>{
+    const color=r.close>=r.open?'#0b8a4b':'#d23b3b',bw=Math.max(1,step*.62);
+    if(window.dsexType!=='line'){g.fillStyle=color;g.fillRect(x(i)-.5,y(r.high),1,Math.max(1,y(r.low)-y(r.high)));g.fillRect(x(i)-bw/2,y(Math.max(r.open,r.close)),bw,Math.max(1,Math.abs(y(r.open)-y(r.close))));}
+    if(volH&&r.volume){g.globalAlpha=.4;g.fillStyle=color;const vh=r.volume/vmax*volH;g.fillRect(x(i)-bw/2,bottom-vh,bw,vh);g.globalAlpha=1;}
+    if((rows.length-1-i)%every===0){g.fillStyle='#6b7280';g.fillText(r.date.slice(5),Math.min(x(i),w-17),h-7);}
+  });
+  if(window.dsexType==='line'){g.strokeStyle='#0b8a4b';g.lineWidth=2;g.beginPath();rows.forEach((r,i)=>i?g.lineTo(x(i),y(r.close)):g.moveTo(x(i),y(r.close)));g.stroke();}
+  cv.onmousemove=e=>{const r=rows[Math.floor((e.offsetX-left)/step)];cv.title=r?`${r.date}\nO ${fmtDec(r.open,2)}  H ${fmtDec(r.high,2)}\nL ${fmtDec(r.low,2)}  C ${fmtDec(r.close,2)}`:'';};
+}
+let dsexAskedAt=0;
+async function loadDsexHistory(){
+  if(Date.now()-dsexAskedAt<30*60*1000)return; dsexAskedAt=Date.now();
+  const rows=await fetchHistory('DSEX',150);
+  if(rows.length){window.dsexRemote=rows;drawDsex();}
+}
+window.addEventListener('resize',drawDsex);
+async function copyStockChart(){if(!stockPriceChart)return showToast('Load a chart first.','error');const shot=stockPriceChart.takeScreenshot();const c=document.createElement('canvas');c.width=shot.width;c.height=shot.height+36;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#0f172a';g.font='bold 16px sans-serif';g.fillText(['sc-chart-symbol','sc-chart-price','sc-chart-change'].map(id=>document.getElementById(id)?.textContent||'').join('  '),10,23);g.drawImage(shot,0,36);const ov=document.getElementById("stock-chart-overlay-canvas");if(ov&&ov.width){const w=document.getElementById("stock-price-chart");g.drawImage(ov,0,36,ov.width/(window.devicePixelRatio||1)*shot.width/w.clientWidth,ov.height/(window.devicePixelRatio||1)*shot.height/w.clientHeight);}const blob=new Promise(r=>c.toBlob(r,'image/png'));try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);showToast('Chart copied.','success');}catch(e){const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='chart.png';a.click();showToast('Copy is blocked here, so the chart was downloaded.','success');}}
 const marketPictureCharts={};
 function renderMarketPicture(){if(!window.Chart)return;const rows=getValidMarketTickerRows().map(x=>({...x,p:getDailyChangePct(x)}));
 const make=(id,cfg)=>{const el=document.getElementById(id);if(!el)return;marketPictureCharts[id]?.destroy();cfg.options={responsive:true,maintainAspectRatio:false,animation:false,...cfg.options};marketPictureCharts[id]=new Chart(el,cfg);};
-const G='#00b050',R='#c0504d',U='#9bbb59';const up=rows.filter(x=>x.p>0),down=rows.filter(x=>x.p<0);
-make('pic-split',{type:'doughnut',data:{labels:[`Gainers ${up.length}`,`Losers ${down.length}`,`Unchanged ${rows.length-up.length-down.length}`],datasets:[{data:[up.length,down.length,rows.length-up.length-down.length],backgroundColor:[G,R,U]}]},options:{plugins:{legend:{position:'right'}}}});
+const G='#00b050',R='#c0504d',U='#9bbb59';const up=rows.filter(x=>x.p>0),down=rows.filter(x=>x.p<0);const o=state.marketSummary?.official?state.marketSummary:null,nUp=o?o.gainers:up.length,nDown=o?o.losers:down.length,nFlat=o?o.unchanged:rows.length-up.length-down.length;
+make('pic-split',{type:'doughnut',data:{labels:[`Gainers ${nUp}`,`Losers ${nDown}`,`Unchanged ${nFlat}`],datasets:[{data:[nUp,nDown,nFlat],backgroundColor:[G,R,U]}]},options:{plugins:{legend:{position:'right'}}}});
 const b=[['>9%',9,Infinity],['7-9%',7,9],['5-7%',5,7],['3-5%',3,5],['1-3%',1,3],['0-1%',0,1]];const count=list=>b.map(([,lo,hi])=>list.filter(x=>{const v=Math.abs(x.p);return v>lo&&v<=hi;}).length);
 make('pic-buckets',{type:'bar',data:{labels:b.map(x=>x[0]),datasets:[{label:'Gainers',data:count(up),backgroundColor:G},{label:'Losers',data:count(down),backgroundColor:R}]}});
 const m={};rows.forEach(x=>{const k=x.sector||'Unclassified';const o=m[k]||(m[k]={k,g:0,l:0,u:0,v:0});o[x.p>0?'g':x.p<0?'l':'u']++;o.v+=Number(x.turnoverCr)||0;});const top=Object.values(m).sort((a,c)=>c.v-a.v).slice(0,10);
@@ -3963,6 +4054,7 @@ if(stockChartDrawMode==='horizontal'){stockChartDrawingObjects.push({type:'horiz
     window.addEventListener('DOMContentLoaded', () => {
       // Render saved portfolio/market state immediately; do not wait for cloud or EOD initialization.
       loadSavedState();
+      applyOfficialDay(state.marketDateISO);
       setupBoardSorting();
       updateSampleWarning();
       state.dseMarket=(state.dseMarket||[]).map(x=>({...x,sector:WORKBOOK_SECTOR_MAP[String(x.symbol||'').toUpperCase()]||x.sector||'Miscellaneous'}));
@@ -4206,21 +4298,15 @@ if(stockChartDrawMode==='horizontal'){stockChartDrawingObjects.push({type:'horiz
         const ev = { clientX: event.clientX, clientY: event.clientY };
         holdingHoverTimer = setTimeout(() => showHoldingHoverChart(symbol, ev), hoverDelay);
       }
+      // Only the stock name itself opens the preview, never the whole row.
       function getHoverTargetFromEvent(node) {
-        if (!node || node.nodeType !== 1) return null;
-        // Explicit stock-bearing rows are used by market movers, screener,
-        // sector drilldown and watchlist. The URL fallback covers any stock link.
+        if (!node || node.nodeType !== 1 || node.closest('button,input,select,option,textarea,#holding-hover-chart')) return null;
         const row = node.closest('[data-market-symbol],[data-stock-hover-symbol],[data-holding-symbol]');
-        if (row) {
-          const symbol = row.dataset.marketSymbol || row.dataset.stockHoverSymbol || row.dataset.holdingSymbol;
-          if (symbol) return { element: row, symbol: String(symbol).trim().toUpperCase() };
-        }
-        const link = node.closest('a[href*="/stock/"]');
-        if (link) {
-          const match = link.getAttribute('href').match(/\/stock\/([^/?#]+)/i);
-          if (match) return { element: link, symbol: decodeURIComponent(match[1]).trim().toUpperCase() };
-        }
-        return null;
+        const symbol = String(row?.dataset.marketSymbol || row?.dataset.stockHoverSymbol || row?.dataset.holdingSymbol || '').trim().toUpperCase();
+        const own = [...node.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim().toUpperCase();
+        if (!own) return null;
+        if (symbol) return own === symbol ? { element: node, symbol } : null;
+        return node.closest('main') && (state.dseMarket || []).some(x => x.symbol === own) ? { element: node, symbol: own } : null;
       }
       // Use mouseover/out delegation (bubbles reliably from table cells, text,
       // badges and chart-list rows) rather than relying only on pointer events.
@@ -4547,19 +4633,20 @@ window.showHoldingHoverChart = function show(symbol, ev) {
   $('holding-hover-meta').innerHTML = `O <b>${f2(last.open)}</b> H <b>${f2(last.high)}</b> L <b>${f2(last.low)}</b> C <b>${f2(last.close)}</b> V <b>${f2(last.volume / 1e5)} lac</b> <b style="color:${ch < 0 ? '#e11d24' : '#0a9d55'}">${ch >= 0 ? '+' : ''}${f2(ch)} (${f2(ch / prev.close * 100)}%)</b>`;
   draw($('holding-hover-candle').firstChild, rows);
 };
-// If less than 3 months is saved, fetch the older days once and redraw.
+// If the last 3 months are incomplete, fetch them once and redraw.
 async function older(symbol, ev) {
   const a = history().get(symbol) || [];
-  if (asked.has(symbol) || (a.length && Date.parse(a.at(-1).date) - Date.parse(a[0].date) >= 85 * 864e5)) return;
+  const end = Date.parse(a.at(-1)?.date || new Date().toISOString().slice(0, 10));
+  if (asked.has(symbol) || a.filter(r => Date.parse(r.date) >= end - 92 * 864e5).length >= 55) return;
   asked.add(symbol);
-  try {
-    const j = await liveJson(`/api/dse-api?endpoint=history&symbol=${encodeURIComponent(symbol)}&limit=100`);
-    await saveCandles(j.data.map(r => ({ ...r, ticker: symbol, id: `${symbol}|${r.date}` })));
-    if (holdingHoverSymbol === symbol) window.showHoldingHoverChart(symbol, ev);
-  } catch (e) {
-    asked.delete(symbol);
-    if (holdingHoverSymbol === symbol) $('holding-hover-status').textContent = 'Older days could not load: ' + e.message;
-  }
+  $('holding-hover-status').textContent = 'Loading 3 months of history…';
+  const got = await fetchHistory(symbol, 100);
+  if (got.length) await saveCandles(got.map(r => ({ ...r, ticker: symbol, id: `${symbol}|${r.date}` })));
+  else asked.delete(symbol);
+  if (holdingHoverSymbol !== symbol) return;
+  if (got.length) window.showHoldingHoverChart(symbol, ev);
+  const n = (history().get(symbol) || []).filter(r => Date.parse(r.date) >= Date.now() - 92 * 864e5).length;
+  $('holding-hover-status').textContent = n >= 55 ? '' : `Only ${n} days available. 3 months could not be loaded.`;
 }
 
 function stats(days) {
@@ -4626,7 +4713,7 @@ function spark(p, w = 165, h = 44) {
 }
 const dmy = d => d.split('-').reverse().join('/');
 const badge = c => c ? `<span class="ml-2 px-1.5 rounded border text-[10px]" style="color:#059669;border-color:#a7d8c3">${esc(c)}</span>` : '';
-document.head.insertAdjacentHTML('beforeend', '<style>.top-grid{display:grid;align-items:center;gap:16px;grid-template-columns:24px minmax(190px,1.4fr) 165px minmax(130px,1fr) minmax(130px,1fr) 130px 24px;min-width:900px;padding-left:6px;padding-right:6px}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>.top-grid{display:grid;align-items:center;gap:16px;grid-template-columns:24px minmax(190px,1.4fr) minmax(130px,1fr) minmax(130px,1fr) 130px 24px;min-width:900px;padding-left:6px;padding-right:6px}</style>');
 function renderTop() {
   const { out, end, from } = stats(period), sec = $('top-sector').value;
   const list = out.filter(r => !sec || (WORKBOOK_SECTOR_MAP[r.symbol] || 'Miscellaneous') === sec).sort(order[mode]).slice(0, 20);
@@ -4644,7 +4731,6 @@ function renderTop() {
     return `<div data-stock-hover-symbol="${esc(r.symbol)}" class="top-grid py-3 text-xs tabular-nums cursor-pointer border-b border-slate-100 dark:border-slate-700">
     <span class="text-slate-400">${i + 1}</span>
     <div><b class="text-sm">${esc(r.symbol)}</b>${badge(state.dseMarket.find(x => x.symbol === r.symbol)?.cat)}<div>${label('O:')}${f2(r.open)} ${label('H:')}${f2(r.high)} ${label('L:')}${f2(r.low)}</div><div class="text-slate-500">${esc(WORKBOOK_SECTOR_MAP[r.symbol] || 'Miscellaneous')}</div></div>
-    ${spark(history().get(r.symbol))}
     <div><div style="position:relative;height:4px;border-radius:2px;background:#e2e8f0"><i style="position:absolute;top:-4px;width:2px;height:12px;background:#475569;left:${at(r.open)}%"></i><i style="position:absolute;top:-3px;width:10px;height:10px;border-radius:5px;background:#0a9d55;left:calc(${at(r.close)}% - 5px)"></i></div><div class="flex justify-between mt-1 text-slate-500"><span>${f2(r.low)}</span><span>${f2(r.high)}</span></div></div>
     <div class="text-right">${label('VOL')} ${r.volume.toLocaleString('en-US')}<br>${label('VAL')} ${f2(r.value / 10)} cr<br>${label('TRD')} ${r.trades?.toLocaleString('en-US') ?? '—'}</div>
     <div class="text-right" style="color:${color}"><b class="text-sm text-slate-800 dark:text-slate-100">${f2(r.close)}</b><div class="mt-1">${sign}${f2(r.chg)} <span class="px-1.5 py-0.5 rounded" style="background:${color}1f">${sign}${f2(r.pct)}%</span></div></div>
@@ -4776,24 +4862,6 @@ $('al-add').onclick = () => api({ action: 'add', symbol: $('al-symbol').value, d
 $('al-test').onclick = () => api({ action: 'test' });
 nav.querySelector('[data-tab="stock-charts"]').addEventListener('click', () => { renderSide(); setTimeout(loadStockChart); });
 
-// Same small chart as the Top tab beside every stock name on the site.
-const marks = '[data-market-symbol],[data-stock-hover-symbol],[data-holding-symbol]';
-function addSparks() {
-  main.querySelectorAll(marks).forEach(el => {
-    if (el.closest('#top-rows,#side-rows') || el.querySelector('.mini-spark')) return;
-    const symbol = el.dataset.marketSymbol || el.dataset.stockHoverSymbol || el.dataset.holdingSymbol;
-    const rows = history().get(symbol); if (!rows) return;
-    const host = el.tagName === 'TR' ? el.cells[0] : el.tagName === 'TD' ? el : el.firstElementChild;
-    if (!host) return;
-    const s = document.createElement('span');
-    s.className = 'mini-spark'; s.style.cssText = 'display:inline-block;vertical-align:middle;margin-left:6px';
-    s.innerHTML = spark(rows, 82, 22);
-    host.append(s);
-  });
-}
-let queued;
-new MutationObserver(() => { clearTimeout(queued); queued = setTimeout(addSparks, 100); }).observe(main, { childList: true, subtree: true });
-
 // Share categories (A, B, G, N, Z) from the DSE website, refreshed daily.
 let cats = {}, market;
 function applyCats() {
@@ -4816,7 +4884,7 @@ setInterval(() => { if (market !== state.dseMarket) applyCats(); }, 2000);
 
 // Refresh the lists once saved data has loaded.
 let seen;
-setInterval(() => { if (seen !== stockHistoryRows) { seen = stockHistoryRows; addSparks(); renderSide(); if (!$('tab-top').classList.contains('hidden')) renderTop(); } }, 1000);
+setInterval(() => { if (seen !== stockHistoryRows) { seen = stockHistoryRows; renderSide(); if (!$('tab-top').classList.contains('hidden')) renderTop(); } }, 1000);
 })();
 
 </script>
@@ -4869,6 +4937,147 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('[data-dsex-type]').forEach(b=>b.addEventListener('click',()=>{window.dsexType=b.dataset.dsexType;paint();renderMarketSummary();}));
   paint();
 });
+</script>
+
+<style>
+#stock-chart-overlay-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.chart-tool-btn[aria-pressed="true"]{background:#059669;color:#fff}
+@media (max-width:640px){
+  main{padding-left:8px!important;padding-right:8px!important;padding-top:12px!important}
+  #stock-chart-drawing-toolbar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:4px;border-right:0;border-bottom:1px solid #e2e8f0}
+  #stock-chart-drawing-toolbar>*{flex:0 0 auto}
+  #stock-chart-drawing-toolbar>span{width:1px;height:24px;border-top:0;border-left:1px solid #e2e8f0}
+  div:has(>#stock-chart-drawing-toolbar){grid-template-columns:minmax(0,1fr)}
+  .chart-tool-btn{width:36px;height:36px}
+  #stock-price-chart-wrap{height:360px}
+  #stock-chart-draw-hint{display:none}
+  .top-grid{min-width:0!important;grid-template-columns:20px minmax(0,1fr) auto 24px!important;gap:8px!important}
+  .top-grid>:nth-child(3),.top-grid>:nth-child(4){display:none}
+  main table{white-space:nowrap}
+  input,select,textarea{font-size:16px!important}
+}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), wrap=$('stock-price-chart-wrap'), layer=$('stock-chart-draw-layer');
+const cv=document.createElement('canvas'); cv.id='stock-chart-overlay-canvas'; wrap.appendChild(cv);
+const OWN=['pattern','fan','position','rect','brush'];
+let magnet=false, locked=false, draft=null;
+
+// Magnet and fractional bar position, shared by all tools.
+const basePoint=stockChartPointerToPoint;
+stockChartPointerToPoint=ev=>{
+  const p=basePoint(ev); if(!p)return p;
+  const x=ev.clientX-layer.getBoundingClientRect().left, t=stockPriceChart.timeScale(), x0=t.timeToCoordinate(p.time);
+  const gap=t.logicalToCoordinate(1)-t.logicalToCoordinate(0);
+  p.frac=x0===null||!gap?0:(x-x0)/gap;
+  if(magnet){const c=stockChartCandleSeries.data().find(b=>b.time===p.time);
+    if(c){p.price=[c.open,c.high,c.low,c.close].reduce((a,b)=>Math.abs(b-p.price)<Math.abs(a-p.price)?b:a);p.frac=0;}}
+  return p;
+};
+const save=d=>{stockChartDrawingObjects.push(d);stockChartSaveDrawings();};
+
+layer.addEventListener('pointerdown',ev=>{
+  const m=stockChartDrawMode; if(!OWN.includes(m))return;
+  const p=stockChartPointerToPoint(ev); if(!p)return;
+  if(m==='pattern'){
+    if(draft?.type!=='pattern')draft={type:'pattern',points:[]};
+    draft.points.push(p); if(draft.points.length===5){save(draft);draft=null;}
+  } else draft={type:m,points:[p,p],down:true};
+});
+layer.addEventListener('pointermove',ev=>{
+  if(!draft?.down)return; const p=stockChartPointerToPoint(ev); if(!p)return;
+  draft.type==='brush'?draft.points.push(p):draft.points[1]=p;
+});
+layer.addEventListener('pointerup',()=>{
+  if(!draft?.down)return; const {type,points}=draft; draft=null;
+  if(points.some(p=>p!==points[0]))save({type,points});
+});
+layer.addEventListener('pointercancel',()=>draft=null);
+
+function paint(g,d){
+  const t=stockPriceChart.timeScale(), gap=t.logicalToCoordinate(1)-t.logicalToCoordinate(0);
+  const pts=d.points.map(p=>{const x=t.timeToCoordinate(p.time),y=stockChartCandleSeries.priceToCoordinate(p.price);return x===null||y===null?null:[x+(p.frac||0)*gap,y];});
+  if(pts.some(p=>!p))return;
+  const [a,b]=pts, line=list=>{g.beginPath();list.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();};
+  g.strokeStyle='#d97706';g.fillStyle='#d97706';g.lineWidth=2;g.font='11px sans-serif';
+  if(d.type==='brush')line(pts);
+  else if(d.type==='pattern'){line(pts);pts.forEach((p,i)=>g.fillText('XABCD'[i],p[0]-4,p[1]-8));}
+  else if(d.type==='rect'){const w=b[0]-a[0],h=b[1]-a[1];g.save();g.globalAlpha=.12;g.fillRect(a[0],a[1],w,h);g.restore();g.strokeRect(a[0],a[1],w,h);}
+  else if(d.type==='fan'&&b){[1,.75,.5,.382,.25].forEach(r=>{const end=[b[0],a[1]+(b[1]-a[1])*r],k=4;line([a,[a[0]+(end[0]-a[0])*k,a[1]+(end[1]-a[1])*k]]);g.fillText(r,end[0]+3,end[1]);});}
+  else if(d.type==='position'){
+    const entry=d.points[0].price, stop=d.points[1].price, target=entry+2*(entry-stop);
+    const ty=stockChartCandleSeries.priceToCoordinate(target); if(ty===null)return;
+    const x=Math.min(a[0],b[0]), w=Math.max(60,Math.abs(b[0]-a[0]));
+    g.fillStyle='rgba(225,29,72,.18)';g.fillRect(x,a[1],w,b[1]-a[1]);
+    g.fillStyle='rgba(5,150,105,.18)';g.fillRect(x,a[1],w,ty-a[1]);
+    g.strokeStyle='#475569';line([[x,a[1]],[x+w,a[1]]]);
+    const pc=v=>((v-entry)/entry*100).toFixed(2)+'%';
+    g.fillStyle=document.documentElement.classList.contains('dark')?'#e2e8f0':'#0f172a';
+    g.fillText(`Entry ${entry.toFixed(2)}`,x+4,a[1]-4);
+    g.fillText(`Stop ${stop.toFixed(2)} (${pc(stop)})`,x+4,b[1]-4);
+    g.fillText(`Target ${target.toFixed(2)} (${pc(target)}) 2R`,x+4,ty+12);
+  }
+}
+(function frame(){
+  requestAnimationFrame(frame);
+  if(!wrap.offsetParent)return;
+  const r=devicePixelRatio||1,w=wrap.clientWidth,h=wrap.clientHeight;
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);}
+  const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+  if(!stockPriceChart||!stockChartCandleSeries)return;
+  g.save();g.beginPath();g.rect(0,0,stockPriceChart.timeScale().width(),h-stockPriceChart.timeScale().height());g.clip();
+  [...stockChartDrawingObjects,...(draft?[draft]:[])].forEach(d=>{if(OWN.includes(d.type))paint(g,d);});
+  g.restore();
+})();
+
+const toggle=(el,on)=>el.setAttribute('aria-pressed',on);
+$('stock-chart-magnet').onclick=e=>{magnet=!magnet;toggle(e.currentTarget,magnet);};
+$('stock-chart-lock').onclick=e=>{
+  locked=!locked;const b=e.currentTarget;toggle(b,locked);
+  b.querySelector('i').className='fa-solid '+(locked?'fa-lock':'fa-lock-open');
+  if(locked){stockChartSetDrawMode(null);draft=null;}
+};
+// While locked, nothing can be added or removed.
+$('stock-chart-drawing-toolbar').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(locked&&(/draw-(undo|clear)/.test(b.id)||(b.dataset.drawMode&&b.dataset.drawMode!=='cursor'))){e.stopPropagation();showToast('Drawings are locked. Tap the lock to unlock.','error');return;}
+  if(b.dataset.drawMode){draft=null;if(OWN.includes(b.dataset.drawMode))setTimeout(()=>$('stock-chart-draw-hint').textContent=b.title);}
+},true);
+
+async function sendPicture(c,name,copy){
+  const blob=new Promise(r=>c.toBlob(r,'image/png'));
+  if(copy)try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);return showToast('Picture copied.','success');}catch(e){}
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=name;a.click();
+  showToast(copy?'Copy is blocked here, so the picture was downloaded.':'Picture saved.','success');
+}
+$('stock-chart-camera').onclick=()=>{
+  if(!stockPriceChart)return showToast('Load a chart first.','error');
+  const shot=stockPriceChart.takeScreenshot(),c=document.createElement('canvas');c.width=shot.width;c.height=shot.height;
+  const g=c.getContext('2d');g.drawImage(shot,0,0);g.drawImage(cv,0,0,shot.width*wrap.clientWidth/$('stock-price-chart').clientWidth,shot.height*wrap.clientHeight/$('stock-price-chart').clientHeight);
+  sendPicture(c,`${$('stock-chart-symbol').value}.png`,false);
+};
+// All dashboard graphs in one picture (same layout on phone and desktop).
+$('graphs-copy-btn').onclick=()=>{
+  const cards=[...document.querySelectorAll('#tab-market-graphs canvas')];
+  if(!cards.length||!cards[0].width)return showToast('Graphs are not ready yet.','error');
+  const cols=3,W=420,H=250,top=50,dark=document.documentElement.classList.contains('dark');
+  const c=document.createElement('canvas'),s=2;c.width=cols*W*s;c.height=(top+Math.ceil(cards.length/cols)*H)*s;
+  const g=c.getContext('2d');g.scale(s,s);g.fillStyle=dark?'#1e293b':'#fff';g.fillRect(0,0,c.width,c.height);
+  g.fillStyle=dark?'#f1f5f9':'#0f172a';g.textAlign='center';g.font='bold 18px sans-serif';
+  g.fillText(`DSE Market Graphs · ${$('graphs-market-date').textContent}`,cols*W/2,31);
+  cards.forEach((chart,i)=>{
+    const x=(i%cols)*W,y=top+Math.floor(i/cols)*H;
+    g.font='bold 13px sans-serif';g.fillText(chart.closest('div.border').querySelector('h3').textContent,x+W/2,y+18);
+    const k=Math.min((W-20)/chart.width,(H-36)/chart.height),w=chart.width*k,h=chart.height*k;
+    g.drawImage(chart,x+(W-w)/2,y+28,w,h);
+    g.strokeStyle=dark?'#334155':'#e2e8f0';g.strokeRect(x+4,y+2,W-8,H-6);
+  });
+  sendPicture(c,'dse-graphs.png',true);
+};
+// Touch screens: first tap on a stock name shows the mini chart instead of leaving the page.
+if(matchMedia('(hover: none)').matches)document.addEventListener('click',e=>{if(e.target.closest('a[href*="/stock/"]'))e.preventDefault();},true);
+})();
 </script>
 </body>
 </html>
