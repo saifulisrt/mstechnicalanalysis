@@ -5,7 +5,7 @@ async function page(path) {
   let reason = '';
   for (const host of HOSTS) {
     try {
-      const r = await fetch(host + path, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(3000) });
+      const r = await fetch(host + path, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
       if (r.ok) return r.text();
       reason = `HTTP ${r.status}`;
     } catch (e) { reason = e.cause?.code || e.message; }
@@ -35,7 +35,7 @@ async function archive(start, end, symbol) {
   return rows.map(r => {
     const close = num(r.CLOSEP) || num(r.LTP), high = num(r.HIGH), low = num(r.LOW);
     const open = Math.min(Math.max(num(r.OPENP) || num(r.YCP) || close, low), high);
-    return { ticker: r.TRADINGCODE, date: r.DATE, open, high, low, close, volume: num(r.VOLUME) };
+    return { ticker: r.TRADINGCODE, date: r.DATE, open, high, low, close, volume: num(r.VOLUME), trades: num(r.TRADE), value: num(r.VALUE) };
   }).filter(r => r.ticker && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.close > 0 && r.low > 0 && r.volume > 0);
 }
 
@@ -51,9 +51,22 @@ async function latest() {
   return { rows, marketDate };
 }
 
+async function categories() {
+  const groups = ['A', 'B', 'G', 'N', 'Z'];
+  const lists = await Promise.all(groups.map(async g => tableRows(await page('/latest_share_price_scroll_group.php?group=' + g))));
+  const cats = {};
+  lists.forEach((rows, i) => rows.forEach(r => {
+    // A code in two groups means the page is not filtering by group.
+    if (cats[r.TRADINGCODE]) throw new Error('DSE category pages returned overlapping lists');
+    cats[r.TRADINGCODE] = groups[i];
+  }));
+  if (Object.keys(cats).length < 200) throw new Error('DSE category list is incomplete');
+  return cats;
+}
+
 function send(res, body, status = 200) {
   res.setHeader('Cache-Control', status === 200 ? 's-maxage=60, stale-while-revalidate=300' : 'no-store');
   res.status(status).json(body);
 }
 
-module.exports = { archive, latest, send, tableRows };
+module.exports = { categories, archive, latest, send, tableRows };

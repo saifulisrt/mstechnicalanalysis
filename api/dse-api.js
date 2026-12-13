@@ -1,4 +1,4 @@
-const { archive, latest, send } = require('./_dse');
+const { categories, archive, latest, send } = require('./_dse');
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
 
@@ -11,6 +11,7 @@ module.exports = async (req, res) => {
       if (!isDate(start) || !isDate(end) || (Date.parse(end) - Date.parse(start)) / 864e5 > 15) throw new Error('Bad date range');
       return send(res, { ok: true, rows: await archive(start, end) });
     }
+    if (endpoint === 'categories') return send(res, { ok: true, cats: await categories() });
     if (!/^[A-Z0-9()&._-]{1,20}$/.test(code)) throw new Error('Bad symbol');
     if (endpoint === 'history') {
       const days = Math.min(Number(limit) || 100, 730);
